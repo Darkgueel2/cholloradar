@@ -452,6 +452,17 @@ button, input, select, textarea {
   box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28);
 }
 
+.badge-discount-inline {
+  background: var(--deal-red);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 7px;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
 .badge-hot {
   background: rgba(17, 24, 39, 0.85);
   color: #fff;

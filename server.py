@@ -26,6 +26,7 @@ from telegram_sync import (
     TelegramBotPoller,
     import_telegram_json_data,
     import_telegram_json_file,
+    import_telegram_zip_bytes,
     sync_bot_once,
     test_bot_token,
 )
@@ -288,6 +289,16 @@ class CholloRadarHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": True, "id": pid, "created": created})
                 return
 
+            if path == "/api/import/zip":
+                length = int(self.headers.get("Content-Length", "0"))
+                if length <= 0 or length > 120 * 1024 * 1024:
+                    self._send_json({"ok": False, "error": "El ZIP debe pesar entre 1 byte y 120 MB."}, 400)
+                    return
+                raw_zip = self.rfile.read(length)
+                res = import_telegram_zip_bytes(raw_zip, clear_demos=True)
+                self._send_json({"ok": True, **res})
+                return
+
             if path == "/api/import/json":
                 body = self._read_json_body()
                 clear_demos = bool(body.get("clear_demos", True))
@@ -358,6 +369,15 @@ class CholloRadarHandler(BaseHTTPRequestHandler):
 
 def main() -> None:
     init_db()
+    seed_file = BASE_DIR / "seed_products.json"
+    if seed_file.is_file():
+        cur = list_products(limit=1)
+        if cur["total"] == 0 or cur["demo_count"] == cur["total"]:
+            try:
+                import_telegram_json_file(str(seed_file), clear_demos=True)
+            except Exception:
+                pass
+
     poller = TelegramBotPoller(interval_seconds=12)
     poller.start()
 

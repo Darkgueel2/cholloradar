@@ -70,18 +70,27 @@ async function loadAdminProducts() {
 }
 
 async function uploadJsonFile(file) {
-  setBox(importStatus, "Leyendo e importando chollos de Telegram...", true);
+  setBox(importStatus, "Subiendo e importando chollos (y fotos si es ZIP)...", true);
   try {
-    const text = await file.text();
-    const parsed = JSON.parse(text);
-    const clearDemos = document.getElementById("clearDemosCheck").checked;
-    const res = await fetch("/api/import/json", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: parsed, clear_demos: clearDemos }),
-    });
+    let res;
+    if (file.name.toLowerCase().endsWith(".zip")) {
+      res = await fetch("/api/import/zip", {
+        method: "POST",
+        headers: { "Content-Type": "application/zip" },
+        body: file,
+      });
+    } else {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const clearDemos = document.getElementById("clearDemosCheck").checked;
+      res = await fetch("/api/import/json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: parsed, clear_demos: clearDemos }),
+      });
+    }
     const out = await res.json();
-    if (!res.ok || !out.ok) throw new Error(out.error || "Error importando el JSON");
+    if (!res.ok || !out.ok) throw new Error(out.error || "Error importando el archivo");
     setBox(
       importStatus,
       `¡Listo! Importados ${out.imported} productos nuevos (${out.updated} actualizados, ${out.skipped} mensajes omitidos).`,

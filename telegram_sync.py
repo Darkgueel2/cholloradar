@@ -1,10 +1,13 @@
+import io
 import json
 import shutil
+import tempfile
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -75,9 +78,9 @@ def import_telegram_json_data(
         msg_id = msg.get("id")
         posted_at = msg.get("date") or datetime.now(timezone.utc).isoformat()
 
-        image_url = ""
+        image_url = (msg.get("image_url") or "").strip()
         photo_rel = msg.get("photo")
-        if isinstance(photo_rel, str) and photo_rel and source_dir:
+        if not image_url and isinstance(photo_rel, str) and photo_rel and source_dir:
             src_photo = (source_dir / photo_rel).resolve()
             if src_photo.is_file():
                 ext = src_photo.suffix.lower() or ".jpg"
@@ -132,6 +135,18 @@ def import_telegram_json_file(file_path: str, clear_demos: bool = True) -> dict:
     with p.open("r", encoding="utf-8") as f:
         data = json.load(f)
     return import_telegram_json_data(data, source_dir=p.parent, clear_demos=clear_demos)
+
+
+def import_telegram_zip_bytes(zip_bytes: bytes, clear_demos: bool = True) -> dict:
+    """Extract a Telegram Desktop export ZIP (result.json + photos/) and import everything."""
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+            zf.extractall(tmp_path)
+        candidates = list(tmp_path.rglob("result.json"))
+        if not candidates:
+            raise ValueError("El archivo ZIP no contiene result.json.")
+        return import_telegram_json_file(str(candidates[0]), clear_demos=clear_demos)
 
 
 def _tg_api_call(token: str, method: str, params: Optional[dict] = None, timeout: int = 20) -> dict:

@@ -141,17 +141,22 @@ function renderGrid() {
       const mediaHtml = item.image_url
         ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}" loading="lazy">`
         : `<div class="card-placeholder">
-             <span class="ph-discount">${hasDiscount ? `-${item.discount_percent}%` : "CHOLLO"}</span>
+             <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="opacity:0.45"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
              <span class="ph-cat">${escapeHtml(item.category || "Oferta")}</span>
            </div>`;
+
+      const discountPillHtml = hasDiscount
+        ? `<span class="badge-discount-inline">-${item.discount_percent}%</span>`
+        : "";
 
       const priceHtml = item.price
         ? `<div class="price-block">
              <span class="price-now">${formatPrice(item.price, item.currency)}</span>
              ${item.old_price ? `<span class="price-old">${formatPrice(item.old_price, item.currency)}</span>` : ""}
+             ${discountPillHtml}
              ${savings >= 2 ? `<span class="save-tag">Ahorras ${savings} ${escapeHtml(item.currency || "€")}</span>` : ""}
            </div>`
-        : `<div class="price-block"><span class="save-tag">Precio rebajado en tienda</span></div>`;
+        : `<div class="price-block">${discountPillHtml}<span class="save-tag">Precio rebajado en tienda</span></div>`;
 
       const couponHtml = item.coupon
         ? `<button class="coupon-btn" data-coupon="${escapeHtml(item.coupon)}" type="button">
@@ -164,10 +169,7 @@ function renderGrid() {
         <article class="card" data-id="${item.id}">
           <div class="card-media" data-open="${item.id}">
             ${mediaHtml}
-            <div class="badge-row">
-              ${hasDiscount ? `<span class="badge-discount">-${item.discount_percent}%</span>` : `<span></span>`}
-              ${item.is_featured ? `<span class="badge-hot">🔥 TOP</span>` : ""}
-            </div>
+            ${item.is_featured ? `<div class="badge-row"><span></span><span class="badge-hot">🔥 TOP</span></div>` : ""}
           </div>
           <div class="card-body">
             <div class="card-meta">
