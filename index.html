@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chollo Radar — Ofertas, descuentos y chollos diarios de Amazon</title>
+  <meta name="description" content="Los mejores chollos, mínimos históricos y ofertas flash de Amazon actualizados a diario en tiempo real desde @CholloRadaar.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="__SITE_URL__/">
+  <meta property="og:title" content="Chollo Radar — Ofertas y Chollos diarios">
+  <meta property="og:description" content="Selección diaria de chollos reales y mínimos históricos sincronizados con nuestro canal @CholloRadaar.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="__SITE_URL__/">
+  <meta property="og:locale" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23FF4D00'/%3E%3Cpath d='M20 7L10 20h7l-1 9 10-13h-7l1-9z' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <!-- GOOGLE_VERIFICATION -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Chollo Radar",
+    "url": "__SITE_URL__/",
+    "description": "Ofertas diarias, cupones y mínimos históricos sincronizados con @CholloRadaar.",
+    "inLanguage": "es"
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="demoNotice" class="top-notice" style="display:none;">
+    <span>Mostrando chollos de demostración. Importa tus productos de <strong>@CholloRadaar</strong> o conecta tu Bot de Telegram.</span>
+    <a href="/admin">Abrir panel de Telegram →</a>
+  </div>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <div class="brand-name">Chollo<span>Radar</span></div>
+      </a>
+
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="Buscar chollos, marcas, cupones..." autocomplete="off">
+      </div>
+
+      <div class="header-actions">
+        <a id="tgJoinBtn" class="btn-telegram" href="https://t.me/CholloRadaar" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+          <span>Unirme a Telegram</span>
+        </a>
+        <a href="/admin" class="btn-ghost" title="Conectar Telegram e importar productos">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Panel</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-row">
+        <div>
+          <div class="live-pill">
+            <span class="live-dot"></span>
+            <span id="syncBadgeText">Conectado a @CholloRadaar</span>
+          </div>
+          <h1>Los mejores chollos, <span>antes de que vuelen.</span></h1>
+          <p class="hero-sub">Selección diaria de ofertas reales y mínimos históricos sincronizados directamente con nuestro canal de Telegram.</p>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-chip">
+            <strong id="statTotal">0</strong>
+            <span>Chollos activos</span>
+          </div>
+          <div class="stat-chip">
+            <strong id="statMaxDiscount" style="color: var(--deal-red);">0%</strong>
+            <span>Descuento máx.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div id="categoryBar" class="categories">
+        <button class="cat-pill active" data-cat="Todos">Todos</button>
+      </div>
+      <select id="sortSelect" class="sort-select" aria-label="Ordenar chollos">
+        <option value="recent">Más recientes</option>
+        <option value="discount">Mayor descuento</option>
+        <option value="price_asc">Menor precio</option>
+        <option value="popular">Más populares</option>
+      </select>
+    </section>
+
+    <section id="productGrid" class="grid"></section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div id="affiliateDisclaimer">
+        En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.
+      </div>
+      <div>
+        <a id="footerTgLink" href="https://t.me/CholloRadaar" target="_blank" rel="noopener" style="color: var(--telegram); font-weight: 600;">@CholloRadaar</a>
+        · <a href="/admin" style="text-decoration: underline;">Administrar</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Product Detail Modal -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button id="closeModal" class="modal-close" aria-label="Cerrar">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

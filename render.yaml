@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: cholloradar
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python server.py
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: SITE_URL
+        value: https://cholloradaar.com
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
