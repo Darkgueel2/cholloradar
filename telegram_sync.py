@@ -210,6 +210,59 @@ def _extract_bot_post_urls(post: dict) -> list[str]:
     return list(dict.fromkeys(urls))
 
 
+def get_webhook_secret(token: str) -> str:
+    import hashlib
+    return hashlib.sha256(f"cholloradar-wh:{token}".encode("utf-8")).hexdigest()[:32]
+
+
+def setup_telegram_webhook(site_url: str) -> dict:
+    """Register Telegram Webhook so every new post in @CholloRadaar wakes Render and syncs instantly."""
+    settings = get_settings()
+    token = (settings.get("bot_token") or "").strip()
+    if not token or not site_url.startswith("https://"):
+        return {"ok": False, "error": "Requires HTTPS SITE_URL and TELEGRAM_BOT_TOKEN"}
+    webhook_url = f"{site_url.rstrip('/')}/api/telegram/webhook"
+    secret = get_webhook_secret(token)
+    params = {
+        "url": webhook_url,
+        "secret_token": secret,
+        "allowed_updates": json.dumps(["channel_post", "edited_channel_post"]),
+    }
+    res = _tg_api_call(token, "setWebhook", params, timeout=15)
+    if res.get("ok"):
+        set_setting("last_sync_status", "Webhook en vivo activo · Sincronización instantánea con @CholloRadaar")
+    return res
+
+
+def fetch_telegram_photo_bytes(file_id: str) -> tuple[bytes, str]:
+    """Fetch a Telegram photo by file_id (with local disk cache) so photos survive restarts."""
+    safe_key = "".join(c for c in file_id if c.isalnum() or c in "-_")[:80]
+    cache_path = UPLOADS_DIR / f"tgcache_{safe_key}.jpg"
+    if cache_path.is_file():
+        return cache_path.read_bytes(), "image/jpeg"
+
+    settings = get_settings()
+    token = (settings.get("bot_token") or "").strip()
+    if not token:
+        raise FileNotFoundError("Bot token not configured")
+    info = _tg_api_call(token, "getFile", {"file_id": file_id}, timeout=15)
+    if not info.get("ok"):
+        raise FileNotFoundError("Telegram getFile failed")
+    file_path = info["result"].get("file_path", "")
+    if not file_path:
+        raise FileNotFoundError("Empty Telegram file_path")
+    file_url = f"https://api.telegram.org/file/bot{token}/{file_path}"
+    req = urllib.request.Request(file_url, headers={"User-Agent": "CholloRadarBotSync/1.0"})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = resp.read()
+        ctype = resp.headers.get("Content-Type", "image/jpeg")
+    try:
+        cache_path.write_bytes(data)
+    except Exception:
+        pass
+    return data, ctype
+
+
 def process_bot_update(token: str, update: dict, target_channel: str) -> bool:
     post = update.get("channel_post") or update.get("edited_channel_post")
     if not post:
@@ -237,7 +290,8 @@ def process_bot_update(token: str, update: dict, target_channel: str) -> bool:
     if isinstance(photos, list) and photos:
         best_photo = photos[-1]
         if best_photo.get("file_id"):
-            image_url = _download_bot_photo(token, best_photo["file_id"], msg_id)
+            # Use permanent file_id proxy URL so photos always load even after cloud restarts
+            image_url = f"/api/tg-photo/{urllib.parse.quote(best_photo['file_id'], safe='')}"
 
     parsed = parse_telegram_post(
         text=text,
@@ -251,6 +305,8 @@ def process_bot_update(token: str, update: dict, target_channel: str) -> bool:
 
     upsert_product(parsed)
     clear_demo_products()
+    set_setting("last_sync_at", datetime.now(timezone.utc).isoformat())
+    set_setting("last_sync_status", f"Último chollo recibido en vivo (#{msg_id})")
     return True
 
 

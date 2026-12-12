@@ -97,9 +97,20 @@ def detect_category(text: str) -> str:
 def extract_urls(text: str, extra_urls: Optional[list[str]] = None) -> list[str]:
     found = URL_RE.findall(text or "")
     all_urls = list(dict.fromkeys([*(extra_urls or []), *found]))
-    # Filter out pure t.me links when product links exist
     non_tg = [u for u in all_urls if "t.me/" not in u.lower()]
-    return non_tg if non_tg else all_urls
+    pool = non_tg if non_tg else all_urls
+
+    def _priority(u: str) -> int:
+        low = u.lower()
+        if any(k in low for k in ("tag=", "/dp/", "amzn.to", "amzn.eu", "link.amazon")):
+            return 0
+        if low.rstrip("/") in ("https://amazon.es", "http://amazon.es", "https://www.amazon.es"):
+            return 2
+        return 1
+
+    pool.sort(key=_priority)
+    real = [u for u in pool if _priority(u) < 2]
+    return real if real else pool
 
 
 def clean_line(line: str) -> str:
@@ -160,6 +171,9 @@ def parse_telegram_post(
     # Skip messages that have neither a link nor a price and are very short
     if not urls and price is None and len(raw_text) < 25:
         return None
+
+    # Normalize "TITLE, -43 % rest..." so the title is clean and discount stays below
+    raw_text = re.sub(r"^([^,\n]{3,90}?),\s*(-\s*\d{1,2}\s*%)\s*", r"\1\n\2 ", raw_text)
 
     # Determine title from first meaningful line
     lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]

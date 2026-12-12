@@ -24,9 +24,13 @@ from db import (
 from telegram_parser import parse_telegram_post
 from telegram_sync import (
     TelegramBotPoller,
+    fetch_telegram_photo_bytes,
+    get_webhook_secret,
     import_telegram_json_data,
     import_telegram_json_file,
     import_telegram_zip_bytes,
+    process_bot_update,
+    setup_telegram_webhook,
     sync_bot_once,
     test_bot_token,
 )
@@ -177,6 +181,15 @@ class CholloRadarHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True})
             return
 
+        if path.startswith("/api/tg-photo/"):
+            file_id = urllib.parse.unquote(path[len("/api/tg-photo/"):]).strip()
+            try:
+                img_bytes, ctype = fetch_telegram_photo_bytes(file_id)
+                self._send_bytes(img_bytes, ctype, HTTPStatus.OK, cache="public, max-age=604800")
+            except Exception:
+                self.send_error(HTTPStatus.NOT_FOUND, "Photo not found")
+            return
+
         if path == "/api/products":
             search = query.get("q", [""])[0]
             category = query.get("category", [""])[0]
@@ -233,6 +246,21 @@ class CholloRadarHandler(BaseHTTPRequestHandler):
         path = parsed.path
 
         try:
+            # Telegram instant Webhook (authenticated via X-Telegram-Bot-Api-Secret-Token)
+            if path == "/api/telegram/webhook":
+                s = get_settings()
+                token = (s.get("bot_token") or "").strip()
+                expected_secret = get_webhook_secret(token) if token else ""
+                received_secret = (self.headers.get("X-Telegram-Bot-Api-Secret-Token") or "").strip()
+                if not token or not expected_secret or received_secret != expected_secret:
+                    self._send_json({"ok": False, "error": "Unauthorized webhook"}, 403)
+                    return
+                update = self._read_json_body()
+                channel = (s.get("channel_username") or "CholloRadaar").strip()
+                processed = process_bot_update(token, update, channel)
+                self._send_json({"ok": True, "processed": processed})
+                return
+
             # Public click tracking: /api/products/<id>/click
             if path.startswith("/api/products/") and path.endswith("/click"):
                 parts = path.strip("/").split("/")
@@ -377,8 +405,19 @@ def main() -> None:
             except Exception:
                 pass
 
-    poller = TelegramBotPoller(interval_seconds=12)
-    poller.start()
+    # Use instant Telegram Webhook in HTTPS cloud production; fall back to local polling otherwise
+    site_url = (os.environ.get("SITE_URL") or "").strip()
+    token = (get_settings().get("bot_token") or "").strip()
+    poller = None
+    if site_url.startswith("https://") and token:
+        try:
+            wh_res = setup_telegram_webhook(site_url)
+            print("Telegram Webhook:", wh_res)
+        except Exception as exc:
+            print("Telegram Webhook setup warning:", exc)
+    else:
+        poller = TelegramBotPoller(interval_seconds=12)
+        poller.start()
 
     # Cloud hosts (Render, Railway, Fly) set PORT and require binding 0.0.0.0
     default_host = "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1"
@@ -392,7 +431,8 @@ def main() -> None:
     except KeyboardInterrupt:
         pass
     finally:
-        poller.stop_event.set()
+        if poller:
+            poller.stop_event.set()
         server.server_close()
 
 
