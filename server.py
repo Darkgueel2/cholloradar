@@ -194,8 +194,6 @@ class CholloRadarHandler(BaseHTTPRequestHandler):
                 "channel_username": s.get("channel_username", "CholloRadaar"),
                 "channel_title": s.get("channel_title", "Chollo Radar"),
                 "bot_configured": bool(token.strip()),
-                "bot_token_masked": (f"{token[:6]}...{token[-4:]}" if len(token) > 12 else ""),
-                "last_sync_at": s.get("last_sync_at", ""),
                 "last_sync_status": s.get("last_sync_status", ""),
                 "affiliate_disclaimer": s.get("affiliate_disclaimer", ""),
             }
@@ -206,10 +204,11 @@ class CholloRadarHandler(BaseHTTPRequestHandler):
             self._serve_index_with_seo()
             return
 
-        if path == "/admin" or path == "/admin.html":
+        if path == "/admin" or path == "/admin.html" or path == "/admin.js":
             if not self._require_admin_auth():
                 return
-            self._serve_file(_resolve_static("admin.html"))
+            target = "admin.js" if path == "/admin.js" else "admin.html"
+            self._serve_file(_resolve_static(target))
             return
 
         if path.startswith("/uploads/"):
