@@ -165,18 +165,20 @@ function renderGrid() {
            </button>`
         : "";
 
+      const productPageUrl = `/chollo/${item.id}`;
+
       return `
         <article class="card" data-id="${item.id}">
-          <div class="card-media" data-open="${item.id}">
+          <a class="card-media" href="${productPageUrl}" target="_blank" rel="noopener">
             ${mediaHtml}
             ${item.is_featured ? `<div class="badge-row"><span></span><span class="badge-hot">🔥 TOP</span></div>` : ""}
-          </div>
+          </a>
           <div class="card-body">
             <div class="card-meta">
               <span class="store-tag">${escapeHtml(item.store || "Amazon")}</span>
               <span>${timeAgo(item.posted_at)}</span>
             </div>
-            <h2 class="card-title" data-open="${item.id}">${escapeHtml(item.title)}</h2>
+            <h2 class="card-title"><a href="${productPageUrl}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a></h2>
             ${priceHtml}
             ${couponHtml}
             <a class="btn-buy" href="${escapeHtml(dealUrl)}" target="_blank" rel="noopener sponsored" data-buy="${item.id}">
@@ -188,10 +190,6 @@ function renderGrid() {
       `;
     })
     .join("");
-
-  gridEl.querySelectorAll("[data-open]").forEach((el) => {
-    el.addEventListener("click", () => openModal(Number(el.dataset.open)));
-  });
 
   gridEl.querySelectorAll("[data-buy]").forEach((el) => {
     el.addEventListener("click", () => {

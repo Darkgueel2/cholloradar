@@ -212,6 +212,29 @@ def list_products(
     }
 
 
+def get_product(product_id: int) -> dict | None:
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM products WHERE id = ?", (product_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def list_related_products(category: str, exclude_id: int, limit: int = 4) -> list[dict]:
+    with get_conn() as conn:
+        rows = conn.execute(
+            """
+            SELECT * FROM products
+            WHERE id != ?
+            ORDER BY
+                CASE WHEN category = ? THEN 0 ELSE 1 END,
+                CASE WHEN image_url != '' THEN 0 ELSE 1 END,
+                posted_at DESC
+            LIMIT ?
+            """,
+            (exclude_id, category or "", limit),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def increment_click(product_id: int) -> None:
     with get_conn() as conn:
         conn.execute("UPDATE products SET clicks = clicks + 1 WHERE id = ?", (product_id,))

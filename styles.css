@@ -876,3 +876,130 @@ th {
     text-align: left;
   }
 }
+
+/* Standalone Ad-Ready Product Page (/chollo/<id>) */
+.pdp-wrap {
+  padding: 28px 0 56px;
+}
+
+.pdp-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: 20px;
+}
+
+.pdp-crumb:hover {
+  color: var(--cta);
+}
+
+.pdp-card {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(300px, 1.05fr);
+  gap: 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow-card);
+  align-items: start;
+}
+
+.pdp-media {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 20px;
+}
+
+.pdp-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pdp-info h1 {
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--ink);
+  margin: 10px 0 18px;
+}
+
+.pdp-price-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.pdp-price-row .price-now {
+  font-size: 36px;
+}
+
+.pdp-price-row .price-old {
+  font-size: 18px;
+}
+
+.pdp-desc {
+  color: var(--ink-secondary);
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+  white-space: pre-line;
+}
+
+.pdp-cta-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pdp-cta-group .btn-buy {
+  height: 52px;
+  font-size: 16px;
+  border-radius: 14px;
+}
+
+.pdp-secondary-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pdp-secondary-row .btn-ghost,
+.pdp-secondary-row .btn-telegram {
+  flex: 1;
+  justify-content: center;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.pdp-related {
+  margin-top: 44px;
+}
+
+.pdp-related h2 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 820px) {
+  .pdp-card {
+    grid-template-columns: 1fr;
+    padding: 20px;
+    gap: 22px;
+  }
+}
