@@ -290,8 +290,15 @@ def process_bot_update(token: str, update: dict, target_channel: str) -> bool:
     if isinstance(photos, list) and photos:
         best_photo = photos[-1]
         if best_photo.get("file_id"):
-            # Use permanent file_id proxy URL so photos always load even after cloud restarts
             image_url = f"/api/tg-photo/{urllib.parse.quote(best_photo['file_id'], safe='')}"
+    elif isinstance(post.get("document"), dict) and str(post["document"].get("mime_type", "")).startswith("image/"):
+        fid = post["document"].get("file_id")
+        if fid:
+            image_url = f"/api/tg-photo/{urllib.parse.quote(fid, safe='')}"
+    elif isinstance(post.get("video"), dict) and isinstance(post["video"].get("thumbnail"), dict):
+        fid = post["video"]["thumbnail"].get("file_id")
+        if fid:
+            image_url = f"/api/tg-photo/{urllib.parse.quote(fid, safe='')}"
 
     parsed = parse_telegram_post(
         text=text,
@@ -302,6 +309,20 @@ def process_bot_update(token: str, update: dict, target_channel: str) -> bool:
     )
     if not parsed:
         return False
+
+    # Fallback: if no Telegram photo was attached, try Amazon's public ASIN image CDN
+    if not parsed.get("image_url") and parsed.get("url"):
+        import re as _re
+        m_asin = _re.search(r"/dp/([A-Z0-9]{10})", parsed["url"], _re.I)
+        if m_asin:
+            cdn_url = f"https://images-na.ssl-images-amazon.com/images/P/{m_asin.group(1).upper()}.01.LZZZZZZZ.jpg"
+            try:
+                hreq = urllib.request.Request(cdn_url, method="HEAD", headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(hreq, timeout=5) as hr:
+                    if int(hr.headers.get("Content-Length", "0")) > 1000 and "jpeg" in hr.headers.get("Content-Type", "").lower():
+                        parsed["image_url"] = cdn_url
+            except Exception:
+                pass
 
     upsert_product(parsed)
     clear_demo_products()
